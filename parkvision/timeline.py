@@ -13,32 +13,63 @@ def analyze_day(model, config, lot, day):
 
 
 def group_by_spot(daily_results):
-    spots_set = {}
+    spots_map = {}
 
     for result in daily_results:
         spot_id = result["spot_id"]
-        if spot_id not in spots_set:
-            spots_set[spot_id].append(result)
+        if spot_id not in spots_map:
+            spots_map[spot_id] = []
 
-    for spot_id in spots_set:
-        spots_set[spot_id].sort(key=lambda r: r["timestamp"])
+        spots_map[spot_id].append(result)
 
-    return spots_set
+    for spot_id in spots_map:
+        spots_map[spot_id].sort(key=lambda r: r["timestamp"])
+
+    return spots_map
 
 def smooth_states(states, min_frames):
+    if not states:
+        return []
+
     current = states[0]
-    diferent_frames = 0
+    different_frames = 0
     smoothed_states = []
 
     for state in states:
         if state == current:
-            diferent_frames = 0
+            different_frames = 0
         else:
-            diferent_frames += 1
-            if diferent_frames >= min_frames:
+            different_frames += 1
+            if different_frames >= min_frames:
                 current = state
-                diferent_frames = 0
+                different_frames = 0
         smoothed_states.append(current)
 
     return smoothed_states
 
+def occupancy_periods(spot_id, timestamps, states):
+    smoothed_states = smooth_states(states, 3)
+
+    start_time = None
+    periods = []
+    for timestamp, state in zip(timestamps, smoothed_states):
+        if state == "occupied" and start_time is None:
+            start_time = timestamp
+        if state == "free" and start_time is not None:
+            periods.append({
+                "spot_id": spot_id,
+                "start": start_time,
+                "end": timestamp,
+                "minutes": (timestamp - start_time).total_seconds() / 60,
+                })
+            start_time = None
+
+    if start_time is not None:
+        periods.append({
+                "spot_id": spot_id,
+                "start": start_time,
+                "end": timestamp,
+                "minutes": (timestamps[-1] - start_time).total_seconds() / 60,
+        })
+
+    return periods
