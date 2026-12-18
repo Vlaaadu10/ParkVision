@@ -75,7 +75,7 @@ def occupancy_periods(spot_id, timestamps, states):
         periods.append({
                 "spot_id": spot_id,
                 "start": start_time,
-                "end": timestamp,
+                "end": timestamps[-1],
                 "minutes": (timestamps[-1] - start_time).total_seconds() / 60,
         })
 
