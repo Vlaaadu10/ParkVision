@@ -112,3 +112,23 @@ def export_days(dataset, lot, days):
 
     print(f"Saved {exported_count} images to {OUTPUT_DIR / lot}")
 
+def main():
+    parser = argparse.ArgumentParser(description="Prepaing PKLot for Parkvision")
+    
+    parser.add_argument("--list", action="store_true", help="print available days")
+    parser.add_argument("--lot", help="parking: PUCPR, UFPR04, UFPR05")
+    parser.add_argument("--days", nargs="+", help="days to save, e.g. 2012-09-11")
+
+    args = parser.parse_args()
+
+    dataset = load_from_hub("Voxel51/PKLot")
+
+    if args.list:
+        list_available_images(dataset)
+    elif args.lot and args.days:
+        export_days(dataset, args.lot.upper(), args.days)
+    else:
+        parser.print_help()
+
+if __name__ == "__main()__":
+    main()
