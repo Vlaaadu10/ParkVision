@@ -8,7 +8,7 @@ COLORS = {OCCUPIED: (220, 50, 50), FREE: (40, 180, 90)}
 
 ## How much does the car cover the spot
 def coverage(spot, detection):
-    spot_shape = Polygon(spot["polygon"])
+    spot_shape = Polygon(spot["points"])
     ## unpacking
     car_shape = make_box(*detection["box"])
     if spot_shape.area == 0:
@@ -29,12 +29,12 @@ def analyze_image(image, detections, threshold):
         else:
             state = FREE
         result.append({
-            "spot_id": spot["spot_id"],
-            "camera": image["camera"],
+            "spot_id": spot["id"],
+            "camera": image["lot"],
             "timestamp": image["timestamp"],
             "coverage": cov,
             "state": state,
-            "true_label": image["labels"].get(spot["spot_id"]),
+            "true_label": spot["label"],
         })
     return result
 
@@ -48,8 +48,8 @@ def draw_spots(image_path, spots, result, detections=()):
 
     states = {r["spot_id"]: r["state"] for r in result}
     for spot in spots:
-        color = COLORS.get(states.get(spot["spot_id"]), (150, 150, 150))
-        draw.polygon(spot["polygon"], fill = color + (90, ), outline = color + (255, ))
+        color = COLORS.get(states.get(spot["id"]), (150, 150, 150))
+        draw.polygon(spot["points"], fill = color + (90, ), outline = color + (255, ))
     for d in detections:
         draw.rectangle(d["box"], outline = (255, 210, 0, 255), width = 2)
     return Image.alpha_composite(picture, overlay).convert("RGB")
