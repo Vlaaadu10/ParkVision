@@ -1,0 +1,7 @@
+{
+  "dataset_path": "data/PKLot",
+  "model": "yolo11n.pt",
+  "min_confidence": 0.25,
+  "coverage_threshold": 0.4,
+  "db_path": "parkvision.db"
+}
