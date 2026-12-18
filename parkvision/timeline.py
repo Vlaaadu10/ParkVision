@@ -1,4 +1,7 @@
+from parkvision import detector, spots
+from parkvision.dataset import load_day
 
+# Creates a list of detection results in timestamp order
 def analyze_day(model, config, lot, day):
     daily_frames = load_day(lot, day)
     daily_results = []
@@ -11,7 +14,7 @@ def analyze_day(model, config, lot, day):
 
     return daily_results
 
-
+# Groups the initial daily list of results by parking spots, keeping timestamp order
 def group_by_spot(daily_results):
     spots_map = {}
 
@@ -27,6 +30,8 @@ def group_by_spot(daily_results):
 
     return spots_map
 
+# Changes a parking spot's status (free/occupied) if a minimum of min_frames show the
+# same status consecutively
 def smooth_states(states, min_frames):
     if not states:
         return []
@@ -47,6 +52,8 @@ def smooth_states(states, min_frames):
 
     return smoothed_states
 
+# Computes the occupancy period of a parking spot and creates a map with all revelant
+# fields for a spot
 def occupancy_periods(spot_id, timestamps, states):
     smoothed_states = smooth_states(states, 3)
 
