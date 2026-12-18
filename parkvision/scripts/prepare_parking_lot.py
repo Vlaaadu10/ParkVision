@@ -7,6 +7,8 @@ from pathlib import Path
 from PIL import Image
 from fiftyone.utils.huggingface import load_from_hub
 
+TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
+
 OUTPUT_DIR = Path("data/pklot")
 
 LABELS = {
@@ -16,8 +18,6 @@ LABELS = {
 
 # Returns parking spot corners as coordinates
 def polygon_points(polyline):
-    points_list = []
-
     if polyline.points is None:
         points = []
     else:
@@ -25,8 +25,10 @@ def polygon_points(polyline):
 
     if points and isinstance(points[0][0], (list, tuple)):
         points = points[0]
-        for x, y in points:
-            points_list.append(float(x), float(y))
+    
+    points_list = []
+    for x, y in points:
+        points_list.append((float(x), float(y)))
 
     return points_list
 
@@ -64,18 +66,25 @@ def export_sample(sample, lot, day, timestamp):
     spots = []
     parking_spaces = sample["parking_spaces"]
 
-    if parking_spaces.polylines:
+    if parking_spaces is not None and parking_spaces.polylines:
         polylines = parking_spaces.polylines
     else:
         polylines = []
 
-    for polyline in polylines and len(points) < 3:
+    for polyline in polylines:
+        points = []
         for x, y in polygon_points(polyline):
-            points = [round(x * width), round(y * height)]
+            points.append((round(x * width), round(y * height)))
+
+        if len(points) < 3:
+            continue
 
         spot_id = getattr(polyline, "space_id", None)
         if spot_id is None:
             spot_id = getattr(polyline, "index", None)
+        # if dataset provides no idx
+        if spot_id is None:
+            spot_id = len(spots) + 1
 
         status = getattr(polyline, "occupancy_status", None)
         spots.append({
@@ -92,7 +101,7 @@ def export_sample(sample, lot, day, timestamp):
     frame = {
         "lot": lot,
         "day": day,
-        "timestamp": timestamp.strftime("%Y-%m-%d_%H_%M_%S"),
+        "timestamp": timestamp.strftime(TIMESTAMP_FORMAT),
         "weather": weather,
         "spots": spots,
     }
@@ -113,7 +122,7 @@ def export_days(dataset, lot, days):
     print(f"Saved {exported_count} images to {OUTPUT_DIR / lot}")
 
 def main():
-    parser = argparse.ArgumentParser(description="Prepaing PKLot for Parkvision")
+    parser = argparse.ArgumentParser(description="Preparing PKLot for ParkVision")
     
     parser.add_argument("--list", action="store_true", help="print available days")
     parser.add_argument("--lot", help="parking: PUCPR, UFPR04, UFPR05")
@@ -130,5 +139,5 @@ def main():
     else:
         parser.print_help()
 
-if __name__ == "__main()__":
+if __name__ == "__main__":
     main()
