@@ -80,3 +80,16 @@ def occupancy_periods(spot_id, timestamps, states):
         })
 
     return periods
+
+# Computes daily occupancy activity = all ocupancy periods of a day, for every parking spot
+def daily_timeline(daily_results):
+    sorted_by_spot = group_by_spot(daily_results)
+    all_periods = []
+
+    for spot_id, spot_detection_results in sorted_by_spot.items():
+        states = [res["state"] for res in spot_detection_results]
+        timestamps = [res["timestamp"] for res in spot_detection_results]
+        
+        all_periods.extend(occupancy_periods(spot_id, timestamps, states))
+
+    return all_periods
