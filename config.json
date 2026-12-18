@@ -1,5 +1,5 @@
 {
-  "dataset_path": "data/PKLot",
+  "dataset_path": "data/pklot",
   "model": "yolo11n.pt",
   "min_confidence": 0.25,
   "coverage_threshold": 0.4,
