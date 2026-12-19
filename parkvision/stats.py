@@ -42,3 +42,38 @@ def most_used_spots(db_path, analysis_id, no_of_spots):
 
     return [dict(row) for row in rows]
 
+# Computes the average time a car spends in the parking lot
+def average_parking_time(db_path, analysis_id):
+    connection = connect_to_db(db_path)
+    
+    row = connection.execute("""
+        SELECT AVG(minutes) AS average_parking_time
+        FROM occupancy_periods
+        WHERE analysis_id = ?
+    """,
+    (analysis_id,)).fetchone()
+
+    connection.close()
+
+    if row["average_parking_time"] is None:
+        return 0
+    return row["average_parking_time"]
+
+# Determines the maximum time a car had spent in the parking lot in the given
+# analysis and on which parking spot
+def max_parking_time(db_path, analysis_id):
+    connection = connect_to_db(db_path)
+    
+    row = connection.execute("""
+        SELECT spot_id, minutes, start_time, end_time
+        FROM occupancy_periods
+        WHERE analysis_id = ?
+        ORDER BY minutes DESC LIMIT 1
+    """,
+    (analysis_id,)).fetchone()
+
+    connection.close()
+
+    if row is None:
+        return 0
+    return dict(row)
