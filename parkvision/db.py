@@ -85,6 +85,49 @@ def recent_analyses(db_path, limit=10):
     connection.close()
     return [dict(row) for row in rows]
 
+# Stores all occupancy periods for a given analysis
+def save_periods(db_path, analysis_id, periods):
+    connection = connect_to_db(db_path)
+    rows = []
+
+    for period in periods:
+        rows.append((analysis_id, period["spot_id"], period["start"].isoformat(),
+                    period["end"].isoformat(), period["minutes"]))
+
+    connection.executemany(
+        """
+        INSERT INTO occupancy_periods
+        (analysis_id, spot_id, start_time, end_time, minutes)
+        VALUES (?, ?, ?, ?, ?)
+        """, rows)
+
+    connection.commit()
+    connection.close()
+
+# Extracts info for all spots in the given analysis and formats fields accordingly
+# for the timeline functions
+def load_spot_results(db_path, analysis_id):
+    connection = connect_to_db(db_path)
+
+    rows = connection.execute(
+        """
+        SELECT spot_id, timestamp, state, true_label, coverage
+        FROM spot_detection_results
+        WHERE analysis_id = ?
+        ORDER BY timestamp, spot_id
+        """, (analysis_id,)
+    ).fetchall()
+
+    connection.close()
+
+    results = [dict(row) for row in rows]
+
+    for result in results:
+        parsed_date = datetime.fromisoformat(result["timestamp"])
+        result["timestamp"] = parsed_date
+
+    return results
+
 ### just for testing - init_db will be called in app.py
 def main():
     config = load_config()
