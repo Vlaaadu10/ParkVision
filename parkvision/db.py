@@ -25,27 +25,27 @@ def init_db(db_path):
     """)
 
     connection.execute("""
-            CREATE TABLE IF NOT EXISTS spot_detection_results (
-                id INTEGER PRIMARY KEY,
-                analysis_id INTEGER NOT NULL REFERENCES analyses(id),
-                spot_id INTEGER NOT NULL,
-                timestamp TEXT NOT NULL,
-                state TEXT NOT NULL,
-                true_label TEXT,
-                coverage REAL
-            )
-        """)
+        CREATE TABLE IF NOT EXISTS spot_detection_results (
+            id INTEGER PRIMARY KEY,
+            analysis_id INTEGER NOT NULL REFERENCES analyses(id),
+            spot_id INTEGER NOT NULL,
+            timestamp TEXT NOT NULL,
+            state TEXT NOT NULL,
+            true_label TEXT,
+            coverage REAL
+        )
+    """)
 
     connection.execute("""
-            CREATE TABLE IF NOT EXISTS occupancy_periods (
-                id INTEGER PRIMARY KEY,
-                analysis_id INTEGER NOT NULL REFERENCES analyses(id),
-                spot_id INTEGER NOT NULL,
-                start_time TEXT NOT NULL,
-                end_time TEXT NOT NULL,
-                minutes REAL NOT NULL
-            )
-        """)
+        CREATE TABLE IF NOT EXISTS occupancy_periods (
+            id INTEGER PRIMARY KEY,
+            analysis_id INTEGER NOT NULL REFERENCES analyses(id),
+            spot_id INTEGER NOT NULL,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            minutes REAL NOT NULL
+        )
+    """)
 
     connection.commit()
     connection.close()
