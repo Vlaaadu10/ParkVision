@@ -77,3 +77,30 @@ def max_parking_time(db_path, analysis_id):
     if row is None:
         return 0
     return dict(row)
+
+# Determines the rush hour in the parking lot = the hour with the greatest
+# occupancy
+def rush_hour(db_path, analysis_id):
+    hourly_occupancy_results = occupancy_by_hour(db_path, analysis_id)
+
+    if hourly_occupancy_results is None:
+        return None
+    return max(hourly_occupancy_results, key= lambda occ:occ["occupancy"])
+
+# Counts the unusned parking spots in the given analysis
+def unused_spots(db_path, analysis_id):
+    connection = connect_to_db(db_path)
+        
+    row = connection.execute("""
+        SELECT COUNT(DISTINCT spot_id) AS unused
+        FROM spot_detection_results
+        WHERE analysis_id = ? AND
+              spot_id NOT IN (SELECT spot_id 
+                              FROM occupancy_periods
+                              WHERE analysis_id = ?)
+    """,
+    (analysis_id, analysis_id)).fetchone()
+
+    connection.close()
+
+    return row["unused"]
