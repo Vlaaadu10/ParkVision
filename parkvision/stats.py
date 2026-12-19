@@ -83,7 +83,7 @@ def max_parking_time(db_path, analysis_id):
 def rush_hour(db_path, analysis_id):
     hourly_occupancy_results = occupancy_by_hour(db_path, analysis_id)
 
-    if hourly_occupancy_results is None:
+    if not hourly_occupancy_results:
         return None
     return max(hourly_occupancy_results, key= lambda occ:occ["occupancy"])
 
