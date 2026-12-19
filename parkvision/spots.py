@@ -53,3 +53,32 @@ def draw_spots(image_path, spots, result, detections=()):
     for d in detections:
         draw.rectangle(d["box"], outline = (255, 210, 0, 255), width = 2)
     return Image.alpha_composite(picture, overlay).convert("RGB")
+
+### Functions to create a better visual experience during an analysis
+### Each parking spot will be colored green->red based on how occupied it was
+### during that day
+
+# Determines the color used to draw on the parking spot
+def create_color(share):
+    share = max(0.0, min(1.0, share))
+    if share < 0.5:
+        return (round(255 * share * 2), 255, 0)
+    return (255, round(255 * (1 - share) * 2), 0)
+
+# Colors a polygon over the parking spot in the corresponding color, green = rather
+# unoccupied that day, red = rather occupied that day
+def draw_spot_heatmap(image_path, spots, minutes_per_spot, day_minutes):
+    picture = Image.open(image_path).convert("RGBA")
+    overlay = Image.new("RGBA", picture.size, (0,0,0,0))
+    draw = ImageDraw.Draw(overlay)
+
+    for spot in spots:
+        minutes = minutes_per_spot.get(spot["id"], 0)
+        if day_minutes > 0:
+            share = minutes / day_minutes
+        else:
+            share = 0
+        color = create_color(share)
+        draw.polygon(spot["points"], fill = color + (90,), outline=color + (255,))
+
+    return Image.alpha_composite(picture, overlay).convert("RGB")

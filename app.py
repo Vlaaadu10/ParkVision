@@ -6,6 +6,7 @@ from parkvision.db import init_db
 from parkvision.detector import load_model
 from parkvision.models import load_config
 from parkvision.tabs import single
+from parkvision.tabs import day
 
 st.set_page_config(page_title="ParkVision", layout="wide")
 config = load_config()
@@ -24,6 +25,6 @@ tab_single, tab_day, tab_eval = st.tabs(["Single image", "Day analysis", "Evalua
 with tab_single:
     single.render(config, model)
 with tab_day:
-    st.info("Coming soon")
+    day.render(config, model)
 with tab_eval:
     st.info("Coming soon")
