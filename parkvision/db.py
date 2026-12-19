@@ -1,5 +1,6 @@
 import sqlite3
 from parkvision.models import load_config
+from datetime import datetime
 
 # Creates the connection to the database
 def connect_to_db(db_path):
@@ -48,6 +49,41 @@ def init_db(db_path):
 
     connection.commit()
     connection.close()
+
+## Save the analysis of one image 
+def save_image_analysis(db_path, frame, results, model_name):
+    connection = connect_to_db(db_path)
+    cursor = connection.execute(
+        "INSERT INTO analyses (lot, day, model, created_at) VALUES (?, ?, ?, ?)",
+        (frame["lot"], frame["day"], model_name, datetime.now().isoformat()),
+    )
+    analysis_id = cursor.lastrowid
+    rows = []
+    for r in results:
+        rows.append((analysis_id, r["spot_id"], r["timestamp"].isoformat(),
+                    r["state"], r["true_label"], r["coverage"]))
+    connection.executemany(
+        "INSERT INTO spot_detection_results "
+        "(analysis_id, spot_id, timestamp, state, true_label, coverage) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        rows,
+    )
+    connection.commit()
+    connection.close()
+    return analysis_id
+
+## Returns the latest analysis with how many spots were occupied
+def recent_analyses(db_path, limit=10):
+    connection = connect_to_db(db_path)
+    rows = connection.execute(
+        "SELECT a.id, a.lot, a.day, a.model, a.created_at, "
+        "       SUM(r.state = 'occupied') AS occupied, COUNT(*) AS total "
+        "FROM analyses a JOIN spot_detection_results r ON r.analysis_id = a.id "
+        "GROUP BY a.id ORDER BY a.id DESC LIMIT ?",
+        (limit,),
+    ).fetchall()
+    connection.close()
+    return [dict(row) for row in rows]
 
 ### just for testing - init_db will be called in app.py
 def main():
