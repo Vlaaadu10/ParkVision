@@ -42,6 +42,26 @@ def most_used_spots(db_path, analysis_id, no_of_spots):
 
     return [dict(row) for row in rows]
 
+# Extracts the occupancy per spot for a better visual experience in the GUI
+def occupancy_per_spot(db_path, analysis_id):
+    connection = connect_to_db(db_path)
+    
+    rows = connection.execute("""
+        SELECT spot_id, SUM(minutes) AS total_minutes
+        FROM occupancy_periods
+        WHERE analysis_id = ?
+        GROUP BY spot_id
+    """,
+    (analysis_id,)).fetchall()
+    
+    connection.close()
+
+    minutes_per_spot = {}
+    for row in rows:
+        minutes_per_spot[row["spot_id"]] = row["total_minutes"]
+
+    return minutes_per_spot
+
 # Computes the average time a car spends in the parking lot
 def average_parking_time(db_path, analysis_id):
     connection = connect_to_db(db_path)
