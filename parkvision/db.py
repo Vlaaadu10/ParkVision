@@ -85,6 +85,24 @@ def recent_analyses(db_path, limit=10):
     connection.close()
     return [dict(row) for row in rows]
 
+def save_periods(db_path, analysis_id, periods):
+    connection = connect_to_db(db_path)
+    rows = []
+
+    for period in periods:
+        rows.append((analysis_id, period["spot_id"], period["start"].isoformat(),
+                    period["end"].isoformat(), period["minutes"]))
+
+    connection.executemany(
+        """
+        INSERT INTO occupancy_periods
+        (analysis_id, spot_id, start_time, end_time, minutes)
+        VALUES (?, ?, ?, ?, ?)
+        """, rows)
+
+    connection.commit()
+    connection.close()
+
 ### just for testing - init_db will be called in app.py
 def main():
     config = load_config()
