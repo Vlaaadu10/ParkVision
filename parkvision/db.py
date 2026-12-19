@@ -50,18 +50,25 @@ def init_db(db_path):
     connection.commit()
     connection.close()
 
-## Save the analysis of one image 
-def save_image_analysis(db_path, frame, results, model_name):
+## Create one row in the analyses table and return the id
+def create_analysis(db_path, lot, day, model_name):
     connection = connect_to_db(db_path)
     cursor = connection.execute(
         "INSERT INTO analyses (lot, day, model, created_at) VALUES (?, ?, ?, ?)",
-        (frame["lot"], frame["day"], model_name, datetime.now().isoformat()),
+        (lot, day, model_name, datetime.now().isoformat()),
     )
+    connection.commit()
     analysis_id = cursor.lastrowid
+    connection.close()
+    return analysis_id
+
+## Save the spot results of an existing analysis in the db 
+def save_spot_results(db_path, analysis_id, results):
+    connection = connect_to_db(db_path)
     rows = []
     for r in results:
         rows.append((analysis_id, r["spot_id"], r["timestamp"].isoformat(),
-                    r["state"], r["true_label"], r["coverage"]))
+                     r["state"], r["true_label"], r["coverage"]))
     connection.executemany(
         "INSERT INTO spot_detection_results "
         "(analysis_id, spot_id, timestamp, state, true_label, coverage) "
@@ -70,6 +77,11 @@ def save_image_analysis(db_path, frame, results, model_name):
     )
     connection.commit()
     connection.close()
+
+## Save the analysis of one image
+def save_image_analysis(db_path, frame, results, model_name):
+    analysis_id = create_analysis(db_path, frame["lot"], frame["day"], model_name)
+    save_spot_results(db_path, analysis_id, results)
     return analysis_id
 
 ## Returns the latest analysis with how many spots were occupied
