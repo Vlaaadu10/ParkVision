@@ -25,6 +25,7 @@ def render(config, model):
 
     if st.button("Start analysis", type="primary"):
         """ TODO PROGRESS BAR INSTEAD OF SPINNER"""
+        """
         bar = st.progress(0, text="Starting...")
 
         def show_progress(done, total):
@@ -32,11 +33,11 @@ def render(config, model):
 
         (analysis_id, results, periods) = timeline.run_day_analysis(model, config, lot, day, show_progress)
         bar.empty()
-
-        """ uncomment if progress bar looks worse + remove on progress from timeline.py
+        """
+        """ uncomment if progress bar looks worse + remove on progress from timeline.py"""
         with st.spinner("Analysing the day..."):
             (analysis_id, results, periods) = timeline.run_day_analysis(model, config, lot, day)
-        """
+        
         st.session_state["day_analysis"] = {"id": analysis_id,
                                              "lot": lot,
                                              "day": day
@@ -56,6 +57,7 @@ def render(config, model):
     display_hourly_chart(config["db_path"], analysis_id)
 
     st.markdown("#### Parking spot usage")
+    st.caption("How the parking spots were preferred throughout the day")
     heatmap_col, graph_col = st.columns(2)
     display_heatmap(config["db_path"], analysis_id, current_analysis["lot"], current_analysis["day"], data_dir, heatmap_col)
     display_most_used_spots(config["db_path"], analysis_id, graph_col)
@@ -82,6 +84,8 @@ def display_metrics(db_path, analysis_id, current_analysis):
 def display_hourly_chart(db_path, analysis_id):
     st.markdown("#### Occupancy by hour")
 
+    st.caption("Share of parking spots occupied in each hour of the day")
+
     data_from_db = stats.occupancy_by_hour(db_path, analysis_id)
     chart_data = []
 
@@ -92,10 +96,9 @@ def display_hourly_chart(db_path, analysis_id):
                  x="hour",
                  y="occupancy",
                  x_label="Hour",
-                 y_label="Overall occupancy (%)"
+                 y_label="Overall occupancy (%)",
+                 color="#FF4B4B"
                  )
-
-    st.caption("Share of parking spots occupied in each hour of the day")
 
 # Prints the image with spots covered by polygons colored corresponding to
 # how busy/chosen was that spot during the day
@@ -110,8 +113,7 @@ def display_heatmap(db_path, analysis_id, lot, day, data_dir, column):
     heatmap = spots.draw_spot_heatmap(middle_image["image_path"], middle_image["spots"],
                                       minutes_per_spot, total_analysis_time_mins)
 
-    column.image(heatmap, caption="How the parking spots were preferred throughout the day", width="stretch")
-    column.caption("Green = rarely used, red = occupied almost all day")
+    column.image(heatmap, caption="Green = rarely used, red = occupied almost all day", width="stretch")
 
 # Prints the graph showing the most used spots during the day, in correlation
 # with the image above
@@ -126,7 +128,8 @@ def display_most_used_spots(db_path, analysis_id, column):
                      x="spot_id",
                      y="total_occupancy",
                      x_label="Spot",
-                     y_label="Daily occupancy (min)"
+                     y_label="Daily occupancy (min)",
+                     color="#FF4B4B"
                      )
 
 # Prints the longest stay in the parking lot, as a metric
