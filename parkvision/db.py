@@ -25,27 +25,27 @@ def init_db(db_path):
     """)
 
     connection.execute("""
-            CREATE TABLE IF NOT EXISTS spot_detection_results (
-                id INTEGER PRIMARY KEY,
-                analysis_id INTEGER NOT NULL REFERENCES analyses(id),
-                spot_id INTEGER NOT NULL,
-                timestamp TEXT NOT NULL,
-                state TEXT NOT NULL,
-                true_label TEXT,
-                coverage REAL
-            )
-        """)
+        CREATE TABLE IF NOT EXISTS spot_detection_results (
+            id INTEGER PRIMARY KEY,
+            analysis_id INTEGER NOT NULL REFERENCES analyses(id),
+            spot_id INTEGER NOT NULL,
+            timestamp TEXT NOT NULL,
+            state TEXT NOT NULL,
+            true_label TEXT,
+            coverage REAL
+        )
+    """)
 
     connection.execute("""
-            CREATE TABLE IF NOT EXISTS occupancy_periods (
-                id INTEGER PRIMARY KEY,
-                analysis_id INTEGER NOT NULL REFERENCES analyses(id),
-                spot_id INTEGER NOT NULL,
-                start_time TEXT NOT NULL,
-                end_time TEXT NOT NULL,
-                minutes REAL NOT NULL
-            )
-        """)
+        CREATE TABLE IF NOT EXISTS occupancy_periods (
+            id INTEGER PRIMARY KEY,
+            analysis_id INTEGER NOT NULL REFERENCES analyses(id),
+            spot_id INTEGER NOT NULL,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            minutes REAL NOT NULL
+        )
+    """)
 
     connection.commit()
     connection.close()
@@ -139,6 +139,23 @@ def load_spot_results(db_path, analysis_id):
         result["timestamp"] = parsed_date
 
     return results
+
+# Extracts info for all periods in he given analysis to be downloaded as a CSV file
+def load_periods(db_path, analysis_id):
+    connection = connect_to_db(db_path)
+
+    rows = connection.execute(
+        """
+        SELECT spot_id, start_time, end_time, minutes
+        FROM occupancy_periods
+        WHERE analysis_id = ?
+        ORDER BY start_time, spot_id
+    """, (analysis_id,)
+    ).fetchall()
+
+    connection.close()
+
+    return [dict(row) for row in rows]
 
 ### just for testing - init_db will be called in app.py
 def main():

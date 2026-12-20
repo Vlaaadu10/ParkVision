@@ -1,16 +1,20 @@
 from parkvision import detector, spots
 from parkvision.dataset import load_day
+from parkvision.db import create_analysis, save_spot_results, save_periods
 
 # Creates a list of detection results in timestamp order
-def analyze_day(model, config, lot, day):
+def analyze_day(model, config, lot, day, on_progress=None):
     daily_frames = load_day(lot, day)
     daily_results = []
 
-    for frame in daily_frames:
+    for i, frame in enumerate(daily_frames):
         detections = detector.detect(model, frame["image_path"], config["min_confidence"])
         frame_results = spots.analyze_image(frame, detections, config["coverage_threshold"])
 
         daily_results.extend(frame_results)
+
+        if on_progress is not None:
+            on_progress(i + 1, len(daily_frames))
 
     return daily_results
 
@@ -93,3 +97,16 @@ def daily_timeline(daily_results):
         all_periods.extend(occupancy_periods(spot_id, timestamps, states))
 
     return all_periods
+
+# Runs an analysis with the given configurations, on the given parking lot and on the given
+# day, saving/returning both the results, analysis id and periods for the GUI
+def run_day_analysis(model, config, lot, day, on_progress=None):
+    results = analyze_day(model, config, lot, day, on_progress)
+    periods = daily_timeline(results)
+
+    analysis_id = create_analysis(config["db_path"], lot, day, config["model"])
+
+    save_spot_results(config["db_path"], analysis_id, results)
+    save_periods(config["db_path"], analysis_id, periods)
+
+    return (analysis_id, results, periods)
