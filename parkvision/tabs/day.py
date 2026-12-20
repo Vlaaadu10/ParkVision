@@ -1,6 +1,6 @@
 import streamlit as st
 from pathlib import Path
-from parkvision import dataset, timeline, stats
+from parkvision import dataset, timeline, stats, spots
 
 # Trurn the rush hour dictionary extracted from the db into a short text
 # possible to display as a metric in the GUI
@@ -51,10 +51,15 @@ def render(config, model):
 
     st.subheader("Analysis stats")
     display_metrics(config["db_path"], analysis_id, current_analysis)
+
     display_hourly_chart(config["db_path"], analysis_id)
-    display_heatmap(config["db_path"], analysis_id)
-    display_most_used_spots(config["db_path"], analysis_id)
+
+    heatmap_col, graph_col = st.columns(2)
+    display_heatmap(config["db_path"], analysis_id, lot, day, data_dir, heatmap_col)
+    display_most_used_spots(config["db_path"], analysis_id, graph_col)
+
     display_longest_stay(config["db_path"], analysis_id)
+
     display_csv_exports(config["db_path"], analysis_id)
 
     st.session_state["analysis_id"] = analysis_id
@@ -80,21 +85,50 @@ def display_hourly_chart(db_path, analysis_id):
 
     for row in data_from_db:
         chart_data.append({"hour": row["hour"], "occupancy": row["occupancy"] * 100})
+
     st.bar_chart(data=chart_data,
                  x="hour",
                  y="occupancy",
                  x_label="Hour",
-                 y_label="Overall occupancy (%)")
+                 y_label="Overall occupancy (%)"
+                 )
 
     st.caption("Share of parking spots occupied in each hour of the day")
 
 # Prints the image with spots covered by polygons colored corresponding to
 # how busy/chosen was that spot during the day
-def display_heatmap(db_path, analysis_id):
+def display_heatmap(db_path, analysis_id, lot, day, data_dir, column):
+    st.markdown("#### Parking spot usage")
+
+    daily_images = dataset.load_day(lot, day, data_dir)
+    middle_image = daily_images[len(daily_images) // 2]
+
+    total_analysis_time_mins = (daily_images[-1]["timestamp"] - daily_images[0]["timestamp"]).total_seconds() / 60 
+
+    minutes_per_spot = stats.occupancy_per_spot(db_path, analysis_id)
+
+    heatmap = spots.draw_spot_heatmap(middle_image["image_path"], middle_image["spots"],
+                                      minutes_per_spot, total_analysis_time_mins)
+
+    column.image(heatmap, caption="How the parking spots were preferred throughout the day", width="stretch")
+    column.caption("Green = rarely used, red = occupied almost all day")
 
 # Prints the graph showing the most used spots during the day, in correlation
 # with the image above
-def display_most_used_spots(db_path, analysis_id):
+def display_most_used_spots(db_path, analysis_id, column):
+    data_from_db = stats.most_used_spots(db_path, analysis_id, no_of_spots=10)
+    chart_data = []
+    
+    for row in data_from_db:
+        chart_data.append({"spot_id": f"#{row['spot_id']}", "total_occupancy": row["total_occupancy"]})
+
+    column.bar_chart(data=chart_data,
+                     x="spot_id",
+                     y="total_occupancy",
+                     x_label="Spot",
+                     y_label="Daily occupancy (min)"
+                     )
+    column.caption("The 10 most used parking spots throughout the day")
 
 # Prints the longest stay in the parking lot, as a metric
 def display_longest_stay(db_path, analysis_id):
