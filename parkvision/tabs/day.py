@@ -24,19 +24,19 @@ def render(config, model):
     day = st.selectbox("Day", dataset.list_available_days_for_lot(lot, data_dir), key="day_day")
 
     if st.button("Start analysis", type="primary"):
-        """ TODO PROGRESS BAR INSTEAD OF SPINNER
+        """ TODO PROGRESS BAR INSTEAD OF SPINNER"""
         bar = st.progress(0, text="Starting...")
 
-        for i in range(100):
-            (analysis_id, results, periods) = timeline.run_day_analysis(model, config, lot, day)
-            bar.progress(i + 1, text=f"Analysing... {i + 1}%")
+        def show_progress(done, total):
+            bar.progress(done / total, text=f"Analysing image {done} of {total} ({done / total:.0%})...")
 
+        (analysis_id, results, periods) = timeline.run_day_analysis(model, config, lot, day, show_progress)
         bar.empty()
-        st.success("Done!")
-        """
+
+        """ uncomment if progress bar looks worse + remove on progress from timeline.py
         with st.spinner("Analysing the day..."):
             (analysis_id, results, periods) = timeline.run_day_analysis(model, config, lot, day)
-
+        """
         st.session_state["day_analysis"] = {"id": analysis_id,
                                              "lot": lot,
                                              "day": day
