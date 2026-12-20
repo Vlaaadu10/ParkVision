@@ -4,5 +4,6 @@
   "min_confidence": 0.05,
   "coverage_threshold": 0.4,
   "db_path": "parkvision.db",
-  "image_size": 1920
+  "image_size": 1920,
+  "min_frames": 3
 }
