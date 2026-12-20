@@ -49,6 +49,7 @@ def render(config, model):
 
     analysis_id = current_analysis["id"]
 
+    st.subheader("Analysis stats")
     display_metrics(config["db_path"], analysis_id, current_analysis)
     display_hourly_chart(config["db_path"], analysis_id)
     display_heatmap(config["db_path"], analysis_id)
@@ -60,7 +61,7 @@ def render(config, model):
 
 # prints and layouts the main metrics of the analysis
 def display_metrics(db_path, analysis_id, current_analysis):
-    st.subheader("Analysis stats")
+    st.markdown("#### Metrics")
     st.caption(f"Analysis #{analysis_id} | {current_analysis['lot']} | {current_analysis['day']}")
 
     col1, col2, col3, col4 = st.columns(4)
@@ -72,6 +73,20 @@ def display_metrics(db_path, analysis_id, current_analysis):
 
 # Prints the graph showing occupancy by hours
 def display_hourly_chart(db_path, analysis_id):
+    st.markdown("#### Occupancy by hour")
+
+    data_from_db = stats.occupancy_by_hour(db_path, analysis_id)
+    chart_data = []
+
+    for row in data_from_db:
+        chart_data.append({"hour": row["hour"], "occupancy": row["occupancy"] * 100})
+    st.bar_chart(data=chart_data,
+                 x="hour",
+                 y="occupancy",
+                 x_label="Hour",
+                 y_label="Overall occupancy (%)")
+
+    st.caption("Share of parking spots occupied in each hour of the day")
 
 # Prints the image with spots covered by polygons colored corresponding to
 # how busy/chosen was that spot during the day
