@@ -7,6 +7,7 @@ from parkvision.detector import load_model
 from parkvision.models import load_config
 from parkvision.tabs import single
 from parkvision.tabs import day
+from parkvision.tabs import evaluation as evaluation_tab
 
 st.set_page_config(page_title="ParkVision", layout="wide")
 config = load_config()
@@ -27,4 +28,4 @@ with tab_single:
 with tab_day:
     day.render(config, model)
 with tab_eval:
-    st.info("Coming soon")
+    evaluation_tab.render(config)
