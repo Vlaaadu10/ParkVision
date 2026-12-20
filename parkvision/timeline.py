@@ -2,6 +2,8 @@ from parkvision import detector, spots
 from parkvision.dataset import load_day
 from parkvision.db import create_analysis, save_spot_results, save_periods
 
+DEFAULT_MIN_FRAMES = 3
+
 # Creates a list of detection results in timestamp order
 def analyze_day(model, config, lot, day, on_progress=None):
     daily_frames = load_day(lot, day)
@@ -36,7 +38,7 @@ def group_by_spot(daily_results):
 
 # Changes a parking spot's status (free/occupied) if a minimum of min_frames show the
 # same status consecutively
-def smooth_states(states, min_frames):
+def smooth_states(states, min_frames=DEFAULT_MIN_FRAMES):
     if not states:
         return []
 
@@ -58,8 +60,8 @@ def smooth_states(states, min_frames):
 
 # Computes the occupancy period of a parking spot and creates a map with all revelant
 # fields for a spot
-def occupancy_periods(spot_id, timestamps, states):
-    smoothed_states = smooth_states(states, 3)
+def occupancy_periods(spot_id, timestamps, states, min_frames=DEFAULT_MIN_FRAMES):
+    smoothed_states = smooth_states(states, min_frames)
 
     start_time = None
     periods = []
@@ -86,7 +88,7 @@ def occupancy_periods(spot_id, timestamps, states):
     return periods
 
 # Computes daily occupancy activity = all ocupancy periods of a day, for every parking spot
-def daily_timeline(daily_results):
+def daily_timeline(daily_results, min_frames=DEFAULT_MIN_FRAMES):
     sorted_by_spot = group_by_spot(daily_results)
     all_periods = []
 
@@ -94,7 +96,7 @@ def daily_timeline(daily_results):
         states = [res["state"] for res in spot_detection_results]
         timestamps = [res["timestamp"] for res in spot_detection_results]
         
-        all_periods.extend(occupancy_periods(spot_id, timestamps, states))
+        all_periods.extend(occupancy_periods(spot_id, timestamps, states, min_frames))
 
     return all_periods
 
@@ -102,7 +104,7 @@ def daily_timeline(daily_results):
 # day, saving/returning both the results, analysis id and periods for the GUI
 def run_day_analysis(model, config, lot, day, on_progress=None):
     results = analyze_day(model, config, lot, day, on_progress)
-    periods = daily_timeline(results)
+    periods = daily_timeline(results, config["min_frames"])
 
     analysis_id = create_analysis(config["db_path"], lot, day, config["model"])
 
