@@ -1,1 +1,2 @@
-fifytone
+fiftyone
+huggingface_hub>=0.20.0
