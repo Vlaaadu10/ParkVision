@@ -1,6 +1,7 @@
 import streamlit as st
 from pathlib import Path
-from parkvision import dataset, timeline, stats, spots
+from parkvision import dataset, timeline, stats, spots, db
+from datetime import datetime
 
 # Trurn the rush hour dictionary extracted from the db into a short text
 # possible to display as a metric in the GUI
@@ -55,12 +56,12 @@ def render(config, model):
     display_hourly_chart(config["db_path"], analysis_id)
 
     heatmap_col, graph_col = st.columns(2)
-    display_heatmap(config["db_path"], analysis_id, lot, day, data_dir, heatmap_col)
+    display_heatmap(config["db_path"], analysis_id, current_analysis["lot"], current_analysis["day"], data_dir, heatmap_col)
     display_most_used_spots(config["db_path"], analysis_id, graph_col)
 
     display_longest_stay(config["db_path"], analysis_id)
 
-    display_csv_exports(config["db_path"], analysis_id)
+    display_csv_exports(config["db_path"], analysis_id, current_analysis)
 
     st.session_state["analysis_id"] = analysis_id
 
@@ -131,8 +132,44 @@ def display_most_used_spots(db_path, analysis_id, column):
     column.caption("The 10 most used parking spots throughout the day")
 
 # Prints the longest stay in the parking lot, as a metric
+""" TODO RENDER TO A METRIC - SEE WHICH IS BEST"""
 def display_longest_stay(db_path, analysis_id):
+    longest_stay = stats.max_parking_time(db_path, analysis_id)
+
+    if longest_stay == 0:
+        st.info("No cars were parked during the analysis.")
+        return
+
+    stay_start = datetime.fromisoformat(longest_stay["start_time"]).strftime("%H:%M")
+    stay_end = datetime.fromisoformat(longest_stay["end_time"]).strftime("%H:%M")
+
+    duration = divmod(longest_stay["minutes"], 60)
+
+    st.info(f"Spot {longest_stay['spot_id']} was occupied from {stay_start} to {stay_end} ({int(duration[0])} h {int(duration[1])} min)")
 
 # Prints the button that allows downloading the analysis results as a
 # CSV document
-def display_csv_exports(db_path, analysis_id):
+def display_csv_exports(db_path, analysis_id, current_analysis):
+    st.markdown("#### Export to CSV")
+
+    periods = db.load_periods(db_path, analysis_id)
+
+    if not periods:
+        st.info("Nothing to export for this analysis.")
+        return
+
+    # list of CSV contents - header then infos
+    csv_contents = []
+    csv_contents.append("spot_id,start_time,end_time,minutes")
+
+    for period in periods:
+        csv_contents.append(f"{period['spot_id']},{period['start_time']},{period['end_time']},{period['minutes']:.0f}")
+        
+    csv_text = "\n".join(csv_contents)
+
+    #button
+    st.download_button(label="Download occupancy periods (CSV)",
+                       data=csv_text,
+                       file_name=f"parkvision_{current_analysis['lot']}_{current_analysis['day']}.csv",
+                       mime="text/csv"
+                      )

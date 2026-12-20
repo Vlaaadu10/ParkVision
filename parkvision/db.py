@@ -140,6 +140,23 @@ def load_spot_results(db_path, analysis_id):
 
     return results
 
+# Extracts info for all periods in he given analysis to be downloaded as a CSV file
+def load_periods(db_path, analysis_id):
+    connection = connect_to_db(db_path)
+
+    rows = connection.execute(
+        """
+        SELECT spot_id, start_time, end_time, minutes
+        FROM occupancy_periods
+        WHERE analysis_id = ?
+        ORDER BY start_time, spot_id
+    """, (analysis_id,)
+    ).fetchall()
+
+    connection.close()
+
+    return [dict(row) for row in rows]
+
 ### just for testing - init_db will be called in app.py
 def main():
     config = load_config()
