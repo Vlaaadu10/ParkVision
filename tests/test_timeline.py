@@ -1,5 +1,11 @@
-from parkvision.timeline import analyze_day, group_by_spot, smooth_states, occupancy_periods, daily_timeline, run_day_analysis
+from parkvision.timeline import group_by_spot, smooth_states, occupancy_periods, daily_timeline
 from datetime import datetime, timedelta
+
+# Create a list of times and images every 5 mins since 2012-10-11T08:00:00
+START = datetime(2012, 10, 11, 8, 0)
+
+def make_times(count):
+    return [START + timedelta(minutes=5 * i ) for i in range(count)]
 
 ### TESTS FOR SMOOTH_STATES
 
@@ -18,7 +24,7 @@ def test_smooth_states_ignores_single_error():
 def test_smooth_states_empty_list():
     states = []
 
-    result = smooth_states(states)
+    result = smooth_states(states, min_frames=3)
 
     assert result == []
 
@@ -41,11 +47,6 @@ def test_smooth_states_aternating_states_occupied():
     assert result == ["occupied"] * 8
 
 ### TESTS FOR OCCUPANCY_PERIODS
-# Create a list of times and images every 5 mins since 2012-10-11T08:00:00
-START = datetime(2012, 10, 11, 8, 0)
-
-def make_times(count):
-    return [START + timedelta(minutes=5 * i ) for i in range(count)]
 
 # Checks if for a random-valued spot with the occupancy interval in the middle
 # of the day, the duration is correctly stored
@@ -59,8 +60,8 @@ def test_occupancy_periods_middle_of_day():
     assert len(periods) == 1
     assert periods[0]["spot_id"] == 7
     assert periods[0]["minutes"] == 20
-    assert periods[0]["start"] == datetime(20, 10, 11, 8, 15)
-    assert periods[0]["end"] == datetime(20, 10, 11, 8, 35)
+    assert periods[0]["start"] == datetime(2012, 10, 11, 8, 15)
+    assert periods[0]["end"] == datetime(2012, 10, 11, 8, 35)
 
 # Checks if for a random-valued spot occupied all day, the duration
 # is correctly stored
@@ -74,8 +75,8 @@ def test_occupancy_periods_occupied_all_day():
     assert len(periods) == 1
     assert periods[0]["spot_id"] == 7
     assert periods[0]["minutes"] == 40
-    assert periods[0]["start"] == datetime(20, 10, 11, 8, 00)
-    assert periods[0]["end"] == datetime(20, 10, 11, 8, 40)
+    assert periods[0]["start"] == datetime(2012, 10, 11, 8, 00)
+    assert periods[0]["end"] == datetime(2012, 10, 11, 8, 40)
 
 def test_occupancy_periods_free_all_day():
     states = ["free"] * 12
