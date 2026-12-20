@@ -86,5 +86,37 @@ def test_occupancy_periods_free_all_day():
     assert periods == []
 
 ### TESTS FOR GROUP_BY_SPOT
+# Results from different spots, mixed and out of order, are grouped and sorted by time
+def test_group_by_spot_groups_and_sorts():
+    results = [
+        {"spot_id": 2, "timestamp": START + timedelta(minutes=5), "state": "free"},
+        {"spot_id": 1, "timestamp": START + timedelta(minutes=5), "state": "occupied"},
+        {"spot_id": 2, "timestamp": START, "state": "occupied"},
+        {"spot_id": 1, "timestamp": START, "state": "free"},
+    ]
+
+    grouped_results = group_by_spot(results)
+
+    assert sorted(grouped_results.keys()) == [1, 2]
+    assert [res["state"] for res in grouped_results[1]] == ["free", "occupied"]
+    assert [res["state"] for res in grouped_results[2]] == ["occupied", "free"]
 
 ### TESTS FOR DAILY_TIMELINE
+# Mixed results for two spots give the right periods for each spot
+def test_daily_timeline_two_spots():
+    spot_states = {
+        1: ["free"] + ["occupied"] * 4 + ["free"] * 4,
+        2: ["occupied"] * 9,
+    }
+    results = []
+
+    for spot_id, states in spot_states.items():
+        for time, state in zip(make_times(len(states)), states):
+            results.append({"spot_id": spot_id, "timestamp": time, "state": state})
+    results.reverse()
+
+    periods = daily_timeline(results)
+    minutes_per_spot = {per["spot_id"]: per["minutes"] for per in periods}
+
+    assert len(periods) == 2
+    assert minutes_per_spot == {1: 20, 2: 40}
