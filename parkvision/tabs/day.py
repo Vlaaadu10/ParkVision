@@ -38,6 +38,8 @@ def render(config, model):
                                             }
         st.success(f"Done! Saved as analysis #{analysis_id}")
 
+    list_previous_analyses(config["db_path"], lot, day)
+
     current_analysis = st.session_state.get("day_analysis")
     if current_analysis is None:
         st.info("Choose a parking lot and a day, then press Start analysis.")
@@ -60,7 +62,21 @@ def render(config, model):
 
     display_csv_exports(config["db_path"], analysis_id, current_analysis)
 
-    st.session_state["analysis_id"] = analysis_id
+# Section that allows a previously made analysis to be displayed, not rerun
+def list_previous_analyses(db_path, lot, day):
+    st.markdown("#### Open a previous analysis")
+    previous_analyses = db.list_day_analyses(db_path, lot, day)
+
+    labels = {a["id"]: f"#{a['id']} - {a['created_at'].replace('T', ' ')[:16]}"
+              for a in previous_analyses}
+    if previous_analyses:
+        prev_analysis_id = st.selectbox("Previous day analysis", list(labels), format_func=lambda i: labels[i], key="day_previous")
+
+        if st.button("Open analysis"):
+            st.session_state["day_analysis"] = {"id": prev_analysis_id,
+                                                "lot": lot,
+                                                "day": day
+                                               }
 
 # prints and layouts the main metrics of the analysis
 def display_metrics(db_path, analysis_id, current_analysis):
@@ -127,7 +143,6 @@ def display_most_used_spots(db_path, analysis_id, column):
                      )
 
 # Prints the longest stay in the parking lot, as a metric
-""" TODO RENDER TO A METRIC - SEE WHICH IS BEST"""
 def display_longest_stay(db_path, analysis_id):
     st.markdown("#### Longest stay")
     

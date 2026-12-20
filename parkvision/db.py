@@ -157,6 +157,28 @@ def load_periods(db_path, analysis_id):
 
     return [dict(row) for row in rows]
 
+# Extracts all analyses in a day in a parking lot so they can be
+# reviewed in the app
+def list_day_analyses(db_path, lot, day):
+    connection = connect_to_db(db_path)
+
+    rows = connection.execute(
+        """
+        SELECT a.id, a.created_at, a.model
+        FROM analyses AS a
+        JOIN spot_detection_results AS r
+        ON a.id = r.analysis_id
+        WHERE a.lot = ? AND a.day = ?
+        GROUP BY a.id
+        HAVING COUNT(DISTINCT r.timestamp) > 1
+        ORDER BY a.id DESC
+    """, (lot, day),
+    ).fetchall()
+
+    connection.close()
+
+    return [dict(row) for row in rows]
+
 ### just for testing - init_db will be called in app.py
 def main():
     config = load_config()
