@@ -55,6 +55,7 @@ def render(config, model):
 
     display_hourly_chart(config["db_path"], analysis_id)
 
+    st.markdown("#### Parking spot usage")
     heatmap_col, graph_col = st.columns(2)
     display_heatmap(config["db_path"], analysis_id, current_analysis["lot"], current_analysis["day"], data_dir, heatmap_col)
     display_most_used_spots(config["db_path"], analysis_id, graph_col)
@@ -99,8 +100,6 @@ def display_hourly_chart(db_path, analysis_id):
 # Prints the image with spots covered by polygons colored corresponding to
 # how busy/chosen was that spot during the day
 def display_heatmap(db_path, analysis_id, lot, day, data_dir, column):
-    st.markdown("#### Parking spot usage")
-
     daily_images = dataset.load_day(lot, day, data_dir)
     middle_image = daily_images[len(daily_images) // 2]
 
@@ -129,11 +128,12 @@ def display_most_used_spots(db_path, analysis_id, column):
                      x_label="Spot",
                      y_label="Daily occupancy (min)"
                      )
-    column.caption("The 10 most used parking spots throughout the day")
 
 # Prints the longest stay in the parking lot, as a metric
 """ TODO RENDER TO A METRIC - SEE WHICH IS BEST"""
 def display_longest_stay(db_path, analysis_id):
+    st.markdown("#### Longest stay")
+    
     longest_stay = stats.max_parking_time(db_path, analysis_id)
 
     if longest_stay == 0:
@@ -144,8 +144,15 @@ def display_longest_stay(db_path, analysis_id):
     stay_end = datetime.fromisoformat(longest_stay["end_time"]).strftime("%H:%M")
 
     duration = divmod(longest_stay["minutes"], 60)
-
+    """ uncomment KEEP IF METRICS LOOK BAD
     st.info(f"Spot {longest_stay['spot_id']} was occupied from {stay_start} to {stay_end} ({int(duration[0])} h {int(duration[1])} min)")
+    """
+
+    col1, col2,col3, col4 = st.columns(4)
+    col1.metric(label="Longest stay", value=f"{int(duration[0])} h {int(duration[1])} min")
+    col2.metric(label="Spot", value=f"#{longest_stay['spot_id']}")
+    col3.metric(label="From", value=stay_start)
+    col4.metric(label="To", value=stay_end)
 
 # Prints the button that allows downloading the analysis results as a
 # CSV document
