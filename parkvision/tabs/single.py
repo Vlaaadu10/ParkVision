@@ -26,7 +26,7 @@ def render(config, model):
     if st.button("Analyze", type="primary"):
         ## read image and spots, and detect with yolo each state + draw
         frame = dataset.load_frame(image_path)
-        detections = detector.detect(model, frame["image_path"], config["min_confidence"])
+        detections = detector.detect(model, frame["image_path"], config["min_confidence"], config["image_size"])
         results = spots.analyze_image(frame, detections, threshold)
         picture = spots.draw_spots(frame["image_path"], frame["spots"], results, detections)
 
