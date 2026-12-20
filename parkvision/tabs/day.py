@@ -48,14 +48,42 @@ def render(config, model):
         return
 
     analysis_id = current_analysis["id"]
+
+    display_metrics(config["db_path"], analysis_id, current_analysis)
+    display_hourly_chart(config["db_path"], analysis_id)
+    display_heatmap(config["db_path"], analysis_id)
+    display_most_used_spots(config["db_path"], analysis_id)
+    display_longest_stay(config["db_path"], analysis_id)
+    display_csv_exports(config["db_path"], analysis_id)
+
+    st.session_state["analysis_id"] = analysis_id
+
+# prints and layouts the main metrics of the analysis
+def display_metrics(db_path, analysis_id, current_analysis):
     st.subheader("Analysis stats")
     st.caption(f"Analysis #{analysis_id} | {current_analysis['lot']} | {current_analysis['day']}")
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Rush hour", format_rush_hour(stats.rush_hour(config["db_path"], analysis_id)))
-    col2.metric("Average parking time", f"{stats.average_parking_time(config["db_path"], analysis_id):.0f} min")
-    col3.metric("Daily parking entries", stats.total_visits(config["db_path"], analysis_id))
-    col4.metric("Unused spots", stats.unused_spots(config["db_path"], analysis_id))
+    col1.metric("Rush hour", format_rush_hour(stats.rush_hour(db_path, analysis_id)))
+    col2.metric("Average parking time", f"{stats.average_parking_time(db_path, analysis_id):.0f} min")
+    col3.metric("Daily parking entries", stats.total_visits(db_path, analysis_id))
+    col4.metric("Unused spots", stats.unused_spots(db_path, analysis_id))
 
-    st.session_state["analysis_id"] = analysis_id
+# Prints the graph showing occupancy by hours
+def display_hourly_chart(db_path, analysis_id):
+
+# Prints the image with spots covered by polygons colored corresponding to
+# how busy/chosen was that spot during the day
+def display_heatmap(db_path, analysis_id):
+
+# Prints the graph showing the most used spots during the day, in correlation
+# with the image above
+def display_most_used_spots(db_path, analysis_id):
+
+# Prints the longest stay in the parking lot, as a metric
+def display_longest_stay(db_path, analysis_id):
+
+# Prints the button that allows downloading the analysis results as a
+# CSV document
+def display_csv_exports(db_path, analysis_id):
