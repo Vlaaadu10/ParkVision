@@ -1,6 +1,7 @@
 # all stats using queries on the database
-
 from parkvision.db import connect_to_db
+
+DEFAULT_LIMIT = 10
 
 # Extracts the percentage of occupied parking spots in the parking lot
 # hour by hour for the given analysis
@@ -24,7 +25,7 @@ def occupancy_by_hour(db_path, analysis_id):
 # Extracts the first no_of_spots most used parking spots in the parking
 # for the given analysis + the number of daily visits (useful for
 # another stat)
-def most_used_spots(db_path, analysis_id, no_of_spots):
+def most_used_spots(db_path, analysis_id, no_of_spots=DEFAULT_LIMIT):
     connection = connect_to_db(db_path)
 
     rows = connection.execute("""
