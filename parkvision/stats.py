@@ -124,3 +124,18 @@ def unused_spots(db_path, analysis_id):
     connection.close()
 
     return row["unused"]
+
+# Counts all visits (entries) in the parking lot for a given analysis
+def total_visits(db_path, analysis_id):
+    connection = connect_to_db(db_path)
+            
+    row = connection.execute("""
+        SELECT COUNT(*) AS visits
+        FROM occupancy_periods
+        WHERE analysis_id = ?
+    """,
+    (analysis_id,)).fetchone()
+
+    connection.close()
+
+    return row["visits"]
