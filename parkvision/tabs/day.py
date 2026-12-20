@@ -24,8 +24,6 @@ def render(config, model):
     day = st.selectbox("Day", dataset.list_available_days_for_lot(lot, data_dir), key="day_day")
 
     if st.button("Start analysis", type="primary"):
-        """ TODO PROGRESS BAR INSTEAD OF SPINNER"""
-        """
         bar = st.progress(0, text="Starting...")
 
         def show_progress(done, total):
@@ -33,11 +31,7 @@ def render(config, model):
 
         (analysis_id, results, periods) = timeline.run_day_analysis(model, config, lot, day, show_progress)
         bar.empty()
-        """
-        """ uncomment if progress bar looks worse + remove on progress from timeline.py"""
-        with st.spinner("Analysing the day..."):
-            (analysis_id, results, periods) = timeline.run_day_analysis(model, config, lot, day)
-        
+       
         st.session_state["day_analysis"] = {"id": analysis_id,
                                              "lot": lot,
                                              "day": day
@@ -147,9 +141,6 @@ def display_longest_stay(db_path, analysis_id):
     stay_end = datetime.fromisoformat(longest_stay["end_time"]).strftime("%H:%M")
 
     duration = divmod(longest_stay["minutes"], 60)
-    """ uncomment KEEP IF METRICS LOOK BAD
-    st.info(f"Spot {longest_stay['spot_id']} was occupied from {stay_start} to {stay_end} ({int(duration[0])} h {int(duration[1])} min)")
-    """
 
     col1, col2,col3, col4 = st.columns(4)
     col1.metric(label="Longest stay", value=f"{int(duration[0])} h {int(duration[1])} min")
