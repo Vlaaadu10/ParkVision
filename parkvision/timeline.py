@@ -8,7 +8,7 @@ def analyze_day(model, config, lot, day, on_progress=None):
     daily_results = []
 
     for i, frame in enumerate(daily_frames):
-        detections = detector.detect(model, frame["image_path"], config["min_confidence"])
+        detections = detector.detect(model, frame["image_path"], config["min_confidence"], config["image_size"])
         frame_results = spots.analyze_image(frame, detections, config["coverage_threshold"])
 
         daily_results.extend(frame_results)
