@@ -125,7 +125,7 @@ The app then shows:
 -   a notification that the analysis was saved in the database
 
 ### Day analysis
-The app, in the `day-analysis` tab, shows how the parking was used throughout the day, analysing all available pictures for the day.
+The app, in the **Day analysis tab**, shows how the parking was used throughout the day, analysing all available pictures for the day.
 
 The tab opens with two select boxes that ask the user to choose the **parking lot** and the **day** on which the analysis should be performed.
 
@@ -137,7 +137,7 @@ Click the *Start analysis* button, wait for the progress bar to advance while th
 
 **2. Open an existing analysis**
 
-Select the analysis you want to reload and then click the *Open analysis* button and all the stats will be displayed. This funuctionality allows checking previous analyses without re-running the YOLO model on the images. The button will disappear if, for the selected day and/or parking lot, there are no previous analyses.
+Select the analysis you want to reload and then click the *Open analysis* button and all the stats will be displayed. This functionality allows checking previous analyses without re-running the YOLO model on the images. The button will disappear if, for the selected day and/or parking lot, there are no previous analyses.
 
 ![Tab1](docs/images/day_analysis_tab1.jpg)
 
@@ -220,7 +220,7 @@ The day analysis turns the decisions for every photo of a day into a timeline fo
 
 **1. Analysing every image of the day** (`timeline.analyze_day`)
 
-The images of the chosen day are loaded in time order and each one goes through detection and spot-state decision (see the section above). The result is one decision for every spot in every image. After each image the function reports its progress, which is what the tab uses and shows in the progress bar; 
+The images of the chosen day are loaded in time order and each one goes through detection and spot-state decision (see the section above). The result is one decision for every spot in every image. After each image the function reports its progress, which is what the tab uses and shows in the progress bar.
 
 **2. Grouping by spot** (`group_by_spot`)
 
