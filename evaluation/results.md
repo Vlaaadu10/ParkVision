@@ -22,6 +22,10 @@ Doing a `diagnosis` on one midday image with 93 occupied spots:
 - the image size matters most, a lower confidence helps, the coverage threshold matters little
 - the small model brings nothing over nano at 1920, so we kept nano
 
+| Default settings (imgsz 640, conf 0.25) | Final settings (imgsz 1920, conf 0.05) |
+|---|---|
+| ![Before](../docs/images/heatmap_before.jpg) | ![After](../docs/images/heatmap_after.jpg) |
+
 Thus, final settings in `config.json` are: yolo11n, image_size 1920, min_confidence 0.05,
 coverage_threshold 0.4.
 
