@@ -54,7 +54,7 @@ python scripts/prepare_parking_lot.py --list
 python scripts/prepare_parking_lot.py --lot PUCPR --days 2012-10-11 2012-10-12 2012-10-13
 ```
 
-and in the `data/` folder, the structure should look like the following*:
+and in the `data/` folder, the structure should look like the following:
 
 ``` 
 data/pklot/PUCPR/
@@ -80,7 +80,9 @@ each `2012-10-*` subfolder containing pairs of `.jpg` and `.json` files containi
 ```
 `points` = spot's corners in pixels, `label` = the real state from the dataset (`occupied`, `free` or `null` for *unknown*). Real files contain ~100 spots, so the JSON list is much longer; here it is truncated.
 
-*) - The repository does not contain all photos (~500), but only a sample of the data (in the `sample_data/` folder)
+**Note:** The repository does not contain all photos (~500), but only a sample of the data (in the `sample_data/` folder). It includes 19 images from *PUCPR, 2012-10-11*.
+
+To try the app without downloading the whole dataset and to use the sample data, just set `"dataset_path": "sample_data/pklot"` in `config.json`.
 
 ## Running
 -   By running this command in the main folder of the project `ParkVision/`
