@@ -3,8 +3,24 @@
 Real-time parking occupancy monitoring with computer vision (YOLO11 nano), built with Python, Streamlit and SQLite.
 
 ## Features
+The app has 3 tabs:
+| Tab | What it does |
+|---|---|
+| **Single image** | Detect the cars and the free or occupied spots on an image |
+| **Day analysis** | Analyze every image of a day and show statistics such as occupancy, rush hour, parking durations, spot heatmap and CSV export |
+| **Evaluation** | Make a comparison between the app decisions and reality: accuracy, precision, recall, F1, confusion matrix and nevertheless best threshold |
 
 ## Installation
+In order to run the app you need to do follow this installation steps:
+-   Requires Python 3.10 or newer
+``` bash
+git clone https://github.com/Vlaaadu10/ParkVision.git
+cd ParkVision
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+-   *Note*: requirements.txt installs the CPU version of PyTorch, which means no GPU is needed. Being a smaller and simple model is easier to download and test the prototype, having the plus of running on almost any computer and not to be a consuming one, downloading automatically YOLO on the first run.
 
 ## Data
 For this project, we used the [PKLot](https://huggingface.co/datasets/Voxel51/PKLot) dataset published on Hugging Face, that consists of 12,000+ images every ~5 minutes from three different parking lots from two universities (shortened `PUCPR`, `UFPR04` and `UFPR05`), in various weather conditions. We only used the `PUCPR` images for testing.
@@ -65,10 +81,44 @@ each `2012-10-*` subfolder containing pairs of `.jpg` and `.json` files containi
 *) - The repository does not contain all photos (~500), but only a sample of the data (in the `sample_data/` folder)
 
 ## Running
+-   By running this command in the main folder of the project `ParkVision/`
+``` bash
+streamlit run app.py
+```
+The settings can be found in `config.json`:
+| Setting | Value | Meaning |
+|---|---|---|
+| `dataset_path` | `data/pklot` | The folder that contains the images and their `.json` files |
+| `model` | `yolo11n.pt` | YOLO model used for detection |
+| `image_size` | `1920` | We changed to a larger input that makes small cars visible, but comes with a negligible slower time |
+| `min_confidence` | `0.05` | The minimum confidence value that is being considered |
+| `coverage_threshold` | `0.4` | A spot is occupied if the car covers at least 40% of it |
+| `min_frames` | `3` | Consecutive images needed before a spot changes state |
+| `db_path` | `parkvision.db` | SQLite database with the saved analyses |
+
+-   *Note*: The detection values were chosen with the experiment described in [Results](#results).
 
 ## Usage
 
 ### Single image
+The app, in the `single-image` tab, analyze one image of the parking lot.
+
+The user has to do 3 simple steps as it follows:
+
+**1. Choose the parking lot and the day**
+
+**2. Choose the image and the time of day of each photo**
+
+Use the `slider` in order to choose time image based on the time    
+Optionally change the coverage threshold
+
+**3. Click analyze**
+
+The app then shows:
+-   the photo with every spot colored specific with its state(*green* for free and *red* for occupied), and a yellow box around every vehicle
+-   the number of free and occupied spots
+-   the percentage of `agrees with the dataset` in which the user can see how many images were correctly matched
+-   a notification that the analysis was saved in the database
 
 ### Day analysis
 The app, in the `day-analysis` tab, shows how the parking was used throughout the day, analysing all available pictures for the day.
