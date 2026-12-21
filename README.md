@@ -137,6 +137,8 @@ Click the *Start analysis* button, wait for the progress bar to advance while th
 
 Select the analysis you want to reload and then click the *Open analysis* button and all the stats will be displayed. This funuctionality allows checking previous analyses without re-running the YOLO model on the images. The button will disappear if, for the selected day and/or parking lot, there are no previous analyses.
 
+![Tab1](docs/images/day_analysis_tab1.jpg)
+
 The stats that will be printed are:
 #### General metrics
 - **Rush hour**: when was the parking lot the busiest throughout the day (the hour with the highest share of occupied spots).
@@ -148,9 +150,11 @@ The stats that will be printed are:
 Shows a bar chart that determines the trend on how the parking lot was occupied during each hour, highlighting and confirming the results of the rush hour metric.
 
 #### Parking spot usage
-Shows the exact distribution of how the spots were occupied during the day. The heatmap - composed of a background (the image at the middle timestamp in the interval) with polygons separating the spots drawn on top, shows which were the preferred spots. *Greener* shades mean the spot was rarely used during the day, *yellow* means neutral, *orange* means busy and shades of *red* are used for the spots that are ioccupied almost all day.
+Shows the exact distribution of how the spots were occupied during the day. The heatmap - composed of a background (the image at the middle timestamp in the interval) with polygons separating the spots drawn on top, shows which were the preferred spots. *Greener* shades mean the spot was rarely used during the day, *yellow* means neutral, *orange* means busy and shades of *red* are used for the spots that are occupied almost all day.
 
 Next to the heatmap, there is a graph showing the top-10 most-used spots during the day, i.e. the spots with the greatest occupancy.
+
+![Tab2](docs/images/day_analysis_tab2.jpg)
 
 #### Longest stay
 Another set of metrics showing the **duration of the longest stay** (in hours and minutes), the **spot number** in the set and the **from and to** timestamps between which the spot was occupied.
