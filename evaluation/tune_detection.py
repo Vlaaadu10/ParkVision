@@ -6,6 +6,7 @@ from parkvision.dataset import load_day
 from parkvision.detector import detect
 from parkvision.evaluation import threshold_sweep
 from parkvision.spots import analyze_image
+from parkvision.models import load_config
 
 LOT, DAY = "PUCPR", "2012-10-11"
 MODELS = ["yolo11n.pt", "yolo11s.pt"]
@@ -13,7 +14,8 @@ IMAGE_SIZES = [640, 1280, 1920]
 CONFIDENCES = [0.05, 0.1, 0.25]
 THRESHOLDS = [0.2, 0.3, 0.4]
 
-frames = load_day(LOT, DAY)[::30]
+config = load_config()
+frames = load_day(LOT, DAY, config["dataset_path"])[::30]
 
 ## try every combination of model, image size and confidence
 for model_name in MODELS:
