@@ -2,6 +2,8 @@
 
 Real-time parking occupancy monitoring with computer vision (YOLO11 nano), built with Python, Streamlit and SQLite.
 
+https://github.com/user-attachments/assets/539c9aa8-6a59-4111-910b-7d8410fc1e7c
+
 ## Features
 The app has 3 tabs:
 | Tab | What it does |
