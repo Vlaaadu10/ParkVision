@@ -2,7 +2,6 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-dataset_path = "data/pklot"
 TIMESTAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 # Returns contents of a photo (image path, parking lot, time, day, weather and all parking spots)
@@ -30,7 +29,7 @@ def load_frame(image_path):
     return frame
 
 # Creates a list of all existing parking lots
-def list_existing_parking_lots(data_dir=dataset_path):
+def list_existing_parking_lots(data_dir):
     pk_lots = []
     for p in Path(data_dir).iterdir():
         if p.is_dir():
@@ -40,7 +39,7 @@ def list_existing_parking_lots(data_dir=dataset_path):
 
 
 # Creates a list of all monitored days for a parking lot
-def list_available_days_for_lot(lot, data_dir=dataset_path):
+def list_available_days_for_lot(lot, data_dir):
     lot_dir = Path(data_dir) / lot
     days = []
     for p in lot_dir.iterdir():
@@ -50,7 +49,7 @@ def list_available_days_for_lot(lot, data_dir=dataset_path):
     return sorted(days)
 
 # cReates a list of all images in a day, sorted hourly
-def list_daily_images(lot, day, data_dir=dataset_path):
+def list_daily_images(lot, day, data_dir):
     day_dir = Path(data_dir) / lot / day
     images = []
     for image in day_dir.glob("*.jpg"):
@@ -66,7 +65,7 @@ def list_daily_images(lot, day, data_dir=dataset_path):
     return images_names
 
 # Creates a list with all images in a day
-def load_day(lot, day, data_dir=dataset_path):
+def load_day(lot, day, data_dir):
     daily_list = []
     for path in list_daily_images(lot, day, data_dir):
         daily_list.append(load_frame(path))

@@ -6,7 +6,7 @@ DEFAULT_MIN_FRAMES = 3
 
 # Creates a list of detection results in timestamp order
 def analyze_day(model, config, lot, day, on_progress=None):
-    daily_frames = load_day(lot, day)
+    daily_frames = load_day(lot, day, config["dataset_path"])
     daily_results = []
 
     for i, frame in enumerate(daily_frames):
