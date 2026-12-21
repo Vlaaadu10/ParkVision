@@ -76,29 +76,38 @@ The app, in the `day-analysis` tab, shows how the parking was used throughout th
 The tab opens with two select boxes that ask the user to choose the **parking lot** and the **day** on which the analysis should be performed.
 
 Afterwards, a two-way path is offered in the app:
+
 **1. Begin a new analysis**
+
 Click the *Start analysis* button, wait for the progress bar to advance while the images are analysed, and then the stats appear.
 
 **2. Open an existing analysis**
-Select the analysis you want to reload and then click the *Open analysis* button and all the stats will be displayed. This funuctionality allows checking previous analyses without re-running the YOLO model on the images.
+
+Select the analysis you want to reload and then click the *Open analysis* button and all the stats will be displayed. This funuctionality allows checking previous analyses without re-running the YOLO model on the images. The button will disappear if, for the selected day and/or parking lot, there are no previous analyses.
 
 The stats that will be printed are:
 #### General metrics
-- **Rush hour**: when was the parking lot the busiest throughout the day.
+- **Rush hour**: when was the parking lot the busiest throughout the day (the hour with the highest share of occupied spots).
 
-- **Average parking time**: how much time had a car spent, on average, in the parking lot during that day.
+- **Average parking time**: how much time had a car spent, on average, in the parking lot during that day (the average duration of a parking stay).
 
-- **Daily entries/visits**: how many cars entered and parked in the time interval analysed by the images.
+- **Daily entries/visits**: the number of parking stays (a car occupying a spot) during the day.
 
 - **Unused spots**: how many spots were not used in that day.
 
 #### Occupancy by hour
-Shows a barplot that determines the trend on how the parking lot was occupied during each hour, highlighting and confirming the results of the rush hour metric.
+Shows a bar chart that determines the trend on how the parking lot was occupied during each hour, highlighting and confirming the results of the rush hour metric.
 
 #### Parking spot usage
-Shows the exact distribution of how the spots were occupied during the day. The heatmap - being the image at the middle timestamp in the interval with polygons separating the spots drawn on top, shows which were the preferred spots. *Greener* shades mean the spot was rarely used during the day, *yellow* means neutral, *orange* means busy and shades of *red* are used for the spots that are ioccupied almost all day.
+Shows the exact distribution of how the spots were occupied during the day. The heatmap - composed of a background (the image at the middle timestamp in the interval) with polygons separating the spots drawn on top, shows which were the preferred spots. *Greener* shades mean the spot was rarely used during the day, *yellow* means neutral, *orange* means busy and shades of *red* are used for the spots that are ioccupied almost all day.
 
 Next to the heatmap, there is a graph showing the top-10 most-used spots during the day, i.e. the spots with the greatest occupancy.
+
+#### Longest stay
+Another set of metrics showing the **duration of the longest stay** (in hours and minutes), the **spot number** in the set and the **from and to** timestamps between which the spot was occupied.
+
+#### Export to CSV
+A button that allows the user to download a `.csv` file with all the occupancy periods, spot id, from, to and minutes (duration) columns.
 
 ### Evaluation
 
