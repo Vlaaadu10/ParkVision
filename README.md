@@ -163,6 +163,27 @@ Another set of metrics showing the **duration of the longest stay** (in hours an
 A button that allows the user to download a `.csv` file with all the occupancy periods, spot id, from, to and minutes (duration) columns.
 
 ### Evaluation
+The app, in the `evaluation` tab, shows how well the app decisions match with real labels of the dataset.
+
+Here there are 2 steps:
+
+**1. Choose a saved analysis**
+
+This means picking up a whole day from the `Day-analysis` tab
+
+**2. Optionally change the coverage threshold**
+
+The decisions are rebuildit instantly without running YOLO again
+
+The app shows:
+- **Accuracy**: percentage of correct decisions
+- **Precision**: how often the app decision matches the reality
+- **Recall**: share of the really occupied spots the app found
+- **F1**: a single score that is a balance between precision and recall
+- The confusion matrix with the four counts
+- A chart of the four metrics for every threshold from 0.1 to 0.9, and the best threshold by F1
+
+*Note*: Just accuracy alone would have been misleading as the app can make fake presumptions. This is why precision and recall show where the app is wrong
 
 ## How it works
 
@@ -178,6 +199,18 @@ flowchart LR
 ```
 
 ### Detection and spot state
+Every photo goes through three steps, implemented `detector.py` and `spots.py`:
+
+**1. Vehicle detection**
+YOLO11 nano keeps only the vehicles in the photo among all objects, each with its box and confidence. The image size(`image_size`) and the confidence threshold(`min_confidence`) are passed directly to YOLO. This is important to mention, without them and using the defaults setters the cars were too small and undetectable
+
+**2. Coverage of each spot**
+A spot is a polygon and a car a rectangle. So, by using Shapely the app calculates how much of a spot the car covers.
+
+Only the car with the largest coverage counts for each spot!
+
+**3. Decision**
+A parking spot is occupied only if its coverage is at least the threshold(`coverage_threshold`) of 0.4, otherwise it's free. In the Evaluation tab, the user can test other threhsolds without running YOLO again because the coverage it's saved alongside the decision.
 
 ### Day timeline and statistics
 
@@ -230,11 +263,98 @@ Every statistic displayed is a SQL query on the chosen analysis:
 - **parking spot heatmap**: each spot is colored by the share of the day it was occupied
 
 ## Results
+When we first tested the app, it didn't find almost no cars with the default settings. For example, on a bust day with 67.2% of the spots occupied, it detected only 0.6% with a accuracy around 34%. The cars in PUCPR photos were so small that they couldn't be seen. As a solution, we added the image_size and set it at 1920 and lower the confidence rate at 0.05 from 0.25 to fix the problem.
+
+Therefore, the results on whole days with this settings are:
+| Day | Real occupancy | Detected occupancy | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|---|
+| PUCPR 2012-10-11 (weekday) | 67.2% | 66.7% | 98.4% | 99.2% | 98.4% | 98.8% |
+| PUCPR 2012-10-13 (Saturday) | 2.8% | 3.5% | 99.3% | 80.4% | 100.0% | 89.1% |
+
+*Note*: The experiment is documented `evaluation/results.md` alongside their limitations.
+As an interactive way to check it yourself you can reproduce the experiment, from the project root:
+```bash
+python -m evaluation.tune_detection # the combination of model, imgsize, confidence, threshold being all sent
+python -m evaluation.evaluate_days # whole days with the settings in config.json
+```
 
 ## Tests
+```bash
+python -m pytest -v
+```
+| File | What it checks |
+|---|---|
+| `tests/test_spots.py` | Spot coverage and the occupied or free decisions for different thresholds |
+| `tests/test_evaluation.py` | Confusion counts, metrics, no division by zero, thresholds that don't change the original results |
+| `tests/test_timeline.py` | Smoothing of the states and occupancy periods |
+| `tests/test_dataset.py` | Reading the images and their json files |
+
+The tests use small invented inputs with a known answer so they ran in under one second and they don't need the YOLO model or the dataset.
 
 ## Project structure
+``` bash
+ParkVision/
+├── app.py # Streamlit entry point, shows the 3 tabs of the app
+├── config.json # the settings
+├── data # the dataset
+├── evaluation  # detection experiments and the results
+│   ├── evaluate_days.py
+│   ├── __init__.py
+│   ├── results.md
+│   └── tune_detection.py
+├── LICENSE
+├── parkvision # main package of the app: contains database, statistics, tabs logic
+│   ├── dataset.py
+│   ├── db.py
+│   ├── detector.py
+│   ├── evaluation.py
+│   ├── __init__.py
+│   ├── models.py
+│   ├── __pycache__
+│   │   ├── dataset.cpython-313.pyc
+│   │   ├── db.cpython-313.pyc
+│   │   ├── detector.cpython-313.pyc
+│   │   ├── evaluation.cpython-313.pyc
+│   │   ├── __init__.cpython-313.pyc
+│   │   ├── models.cpython-313.pyc
+│   │   ├── spots.cpython-313.pyc
+│   │   ├── stats.cpython-313.pyc
+│   │   └── timeline.cpython-313.pyc
+│   ├── spots.py
+│   ├── stats.py
+│   ├── tabs
+│   │   ├── day.py
+│   │   ├── evaluation.py
+│   │   ├── __init__.py
+│   │   ├── __pycache__
+│   │   │   ├── day.cpython-313.pyc
+│   │   │   ├── evaluation.cpython-313.pyc
+│   │   │   ├── __init__.cpython-313.pyc
+│   │   │   └── single.cpython-313.pyc
+│   │   └── single.py
+│   └── timeline.py
+├── README.md # the README of the app
+├── requirements.txt # app dependencies
+├── scripts # preparation and download of the dataset
+│   ├── prepare_parking_lot.py
+│   └── requirements.txt
+├── tests # pytest tests
+│   ├── __pycache__
+│   │   ├── test_evaluation.cpython-313-pytest-9.2.0.pyc
+│   │   ├── test_spots.cpython-313-pytest-9.2.0.pyc
+│   │   └── test_timeline.cpython-313-pytest-9.2.0.pyc
+│   ├── test_dataset.py
+│   ├── test_evaluation.py
+│   ├── test_spots.py
+│   └── test_timeline.py
+└── yolo11n.pt
 
+```
 ## Team
+| Member | Contribution |
+|---|---|
+| Alexandru-Vladut Stefan | vehicle detection, spot occupancy logic, Single image and Evaluation tabs, app setup (`app.py`), saving and listing analyses in the database, evaluation metrics, detection experiments, tests for spots and evaluation |
+| Matei-Alexandru Vasiliu | dataset download and preparation, sample data, dataset reading, day timeline and occupancy periods, database schema, statistics, Day analysis tab (heatmap, CSV export), app theme, whole-day evaluation and limitations (`results.md`), demo, tests
 
 ## License
+AGPL-3.0, because the project uses Ultralytics YOLO, which is licensed under AGPL-3.0. See LICENSE in repository.
