@@ -40,9 +40,9 @@ and in the `data/` folder, the structure should look like the following*:
 
 ``` 
 data/pklot/PUCPR/
-            |____ 2012-10-11
-            |____ 2012-10-12
-            |____ 2012-10-13
+             |____ 2012-10-11
+             |____ 2012-10-12
+             |____ 2012-10-13
 ```
 
 each `2012-10-*` subfolder containing pairs of `.jpg` and `.json` files containing an image and its information serialized. Example:
@@ -88,11 +88,8 @@ Select the analysis you want to reload and then click the *Open analysis* button
 The stats that will be printed are:
 #### General metrics
 - **Rush hour**: when was the parking lot the busiest throughout the day (the hour with the highest share of occupied spots).
-
 - **Average parking time**: how much time had a car spent, on average, in the parking lot during that day (the average duration of a parking stay).
-
 - **Daily entries/visits**: the number of parking stays (a car occupying a spot) during the day.
-
 - **Unused spots**: how many spots were not used in that day.
 
 #### Occupancy by hour
@@ -113,9 +110,68 @@ A button that allows the user to download a `.csv` file with all the occupancy p
 
 ## How it works
 
+```mermaid
+flowchart LR
+    A[Day images] --> B[Detection + spot state]
+    B --> C[Group by spot]
+    C --> D[Smoothing<br/>min_frames = 3]
+    D --> E[Occupancy periods]
+    E --> F[(SQLite)]
+    B --> F
+    F --> G[Statistics + charts]
+```
+
 ### Detection and spot state
 
 ### Day timeline and statistics
+
+The day analysis turns the decisions for every photo of a day into a timeline for each parking spot, and then into statistics.
+
+**1. Analysing every image of the day** (`timeline.analyze_day`)
+
+The images of the chosen day are loaded in time order and each one goes through detection and spot-state decision (see the section above). The result is one decision for every spot in every image. After each image the function reports its progress, which is what the tab uses and shows in the progress bar; 
+
+**2. Grouping by spot** (`group_by_spot`)
+
+The decisions are split by parking spot and sorted by time, so that each spot gets its own timeline of states.
+
+**3. Smoothing the states** (`smooth_states`)
+
+Detection can be wrong on a single image (a shadow, a partially hidden car), which would make a spot flicker between free and occupied. To avoid this, a spot changes its state only after the new state appears in `min_frames` consecutive images (3 by default, set in `config.json`):
+
+| Image | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| Detected | free | free | **occupied** | free | occupied | occupied | *occupied* | occupied |
+| After smoothing | free | free | **free** | free | free | free | *occupied* | occupied |
+
+The single wrong detection (image 3) is ignored, while three consecutive ones change the state. The trade-off is that start and end times are shifted by about 10 minutes (two images), while durations stay correct; see the [limitations](evaluation/results.md#limitations).
+
+**4. Occupancy periods** (`occupancy_periods`, `daily_timeline`)
+
+From the smoothed timeline, every change from *free* to *occupied* and back gives an occupancy period (spot, start, end, minutes). If a spot is still occupied at the end of the day, its period is closed at the last image. Each period counts as one parking stay.
+
+**5. Saving the analysis** (`run_day_analysis`, `db.py`)
+
+Each run creates a new analysis and saves everything in SQLite, linked by `analysis_id`:
+
+| Table | Contents |
+|---|---|
+| `analyses` | one row per analysis: parking lot, day, model, time of the run |
+| `spot_detection_results` | the decision for every spot in every image, with the real label and the coverage |
+| `occupancy_periods` | the occupancy periods computed above |
+
+Because the statistics are read from the database, a saved analysis can be reopened without running YOLO again. The same saved results are used by the Evaluation tab.
+
+**6. Statistics** (`stats.py`)
+
+Every statistic displayed is a SQL query on the chosen analysis:
+
+- **occupancy by hour**: the share of occupied spots in each hour, grouped by hour
+- **rush hour**: the hour with the highest occupancy
+- **average parking time** and **longest stay**: computed from the occupancy periods
+- **most used spots**: total occupied minutes per spot
+- **unused spots**: spots that appear in the results but have no occupancy period
+- **parking spot heatmap**: each spot is colored by the share of the day it was occupied
 
 ## Results
 
