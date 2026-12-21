@@ -300,57 +300,37 @@ ParkVision/
 ├── config.json # the settings
 ├── data # the dataset
 ├── evaluation  # detection experiments and the results
-│   ├── evaluate_days.py
-│   ├── __init__.py
-│   ├── results.md
-│   └── tune_detection.py
+│   ├── evaluate_days.py
+│   ├── __init__.py
+│   ├── results.md
+│   └── tune_detection.py
 ├── LICENSE
 ├── parkvision # main package of the app: contains database, statistics, tabs logic
-│   ├── dataset.py
-│   ├── db.py
-│   ├── detector.py
-│   ├── evaluation.py
-│   ├── __init__.py
-│   ├── models.py
-│   ├── __pycache__
-│   │   ├── dataset.cpython-313.pyc
-│   │   ├── db.cpython-313.pyc
-│   │   ├── detector.cpython-313.pyc
-│   │   ├── evaluation.cpython-313.pyc
-│   │   ├── __init__.cpython-313.pyc
-│   │   ├── models.cpython-313.pyc
-│   │   ├── spots.cpython-313.pyc
-│   │   ├── stats.cpython-313.pyc
-│   │   └── timeline.cpython-313.pyc
-│   ├── spots.py
-│   ├── stats.py
-│   ├── tabs
-│   │   ├── day.py
-│   │   ├── evaluation.py
-│   │   ├── __init__.py
-│   │   ├── __pycache__
-│   │   │   ├── day.cpython-313.pyc
-│   │   │   ├── evaluation.cpython-313.pyc
-│   │   │   ├── __init__.cpython-313.pyc
-│   │   │   └── single.cpython-313.pyc
-│   │   └── single.py
-│   └── timeline.py
+│   ├── dataset.py
+│   ├── db.py
+│   ├── detector.py
+│   ├── evaluation.py
+│   ├── __init__.py
+│   ├── models.py
+│   ├── spots.py
+│   ├── stats.py
+│   ├── tabs
+│   │   ├── day.py
+│   │   ├── evaluation.py
+│   │   ├── __init__.py
+│   │   └── single.py
+│   └── timeline.py
 ├── README.md # the README of the app
 ├── requirements.txt # app dependencies
+├── sample_data # sample images to try the app (PUCPR, 2012-10-11)
 ├── scripts # preparation and download of the dataset
-│   ├── prepare_parking_lot.py
-│   └── requirements.txt
-├── tests # pytest tests
-│   ├── __pycache__
-│   │   ├── test_evaluation.cpython-313-pytest-9.2.0.pyc
-│   │   ├── test_spots.cpython-313-pytest-9.2.0.pyc
-│   │   └── test_timeline.cpython-313-pytest-9.2.0.pyc
-│   ├── test_dataset.py
-│   ├── test_evaluation.py
-│   ├── test_spots.py
-│   └── test_timeline.py
-└── yolo11n.pt
-
+│   ├── prepare_parking_lot.py
+│   └── requirements.txt
+└── tests # pytest tests
+    ├── test_dataset.py
+    ├── test_evaluation.py
+    ├── test_spots.py
+    └── test_timeline.py
 ```
 ## Team
 | Member | Contribution |
