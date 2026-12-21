@@ -71,6 +71,34 @@ each `2012-10-*` subfolder containing pairs of `.jpg` and `.json` files containi
 ### Single image
 
 ### Day analysis
+The app, in the `day-analysis` tab, shows how the parking was used throughout the day, analysing all available pictures for the day.
+
+The tab opens with two select boxes that ask the user to choose the **parking lot** and the **day** on which the analysis should be performed.
+
+Afterwards, a two-way path is offered in the app:
+**1. Begin a new analysis**
+Click the *Start analysis* button, wait for the progress bar to advance while the images are analysed, and then the stats appear.
+
+**2. Open an existing analysis**
+Select the analysis you want to reload and then click the *Open analysis* button and all the stats will be displayed. This funuctionality allows checking previous analyses without re-running the YOLO model on the images.
+
+The stats that will be printed are:
+#### General metrics
+- **Rush hour**: when was the parking lot the busiest throughout the day.
+
+- **Average parking time**: how much time had a car spent, on average, in the parking lot during that day.
+
+- **Daily entries/visits**: how many cars entered and parked in the time interval analysed by the images.
+
+- **Unused spots**: how many spots were not used in that day.
+
+#### Occupancy by hour
+Shows a barplot that determines the trend on how the parking lot was occupied during each hour, highlighting and confirming the results of the rush hour metric.
+
+#### Parking spot usage
+Shows the exact distribution of how the spots were occupied during the day. The heatmap - being the image at the middle timestamp in the interval with polygons separating the spots drawn on top, shows which were the preferred spots. *Greener* shades mean the spot was rarely used during the day, *yellow* means neutral, *orange* means busy and shades of *red* are used for the spots that are ioccupied almost all day.
+
+Next to the heatmap, there is a graph showing the top-10 most-used spots during the day, i.e. the spots with the greatest occupancy.
 
 ### Evaluation
 
